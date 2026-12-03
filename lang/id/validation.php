@@ -1,0 +1,33 @@
+<?php
+
+return [
+    'required' => ':Attribute wajib diisi.',
+    'numeric' => ':Attribute harus berupa angka.',
+    'integer' => ':Attribute harus berupa angka bulat.',
+    'decimal' => ':Attribute paling banyak :decimal angka di belakang koma.',
+    'gt' => ['numeric' => ':Attribute harus lebih dari :value.'],
+    'gte' => ['numeric' => ':Attribute harus :value atau lebih.'],
+    'min' => ['numeric' => ':Attribute minimal :min.', 'string' => ':Attribute minimal :min karakter.', 'array' => 'Pilih minimal :min :attribute.'],
+    'max' => ['numeric' => ':Attribute terlalu besar (maksimal :max).', 'string' => ':Attribute maksimal :max karakter.', 'array' => ':Attribute terlalu banyak.'],
+    'date_format' => ':Attribute bukan tanggal yang benar.',
+    'date' => ':Attribute bukan tanggal yang benar.',
+    'before_or_equal' => ':Attribute tidak boleh melewati hari ini.',
+    'after_or_equal' => ':Attribute tidak boleh sebelum :date.',
+    'exists' => ':Attribute tidak terdaftar.',
+    'in' => ':Attribute tidak sesuai pilihan.',
+    'unique' => ':Attribute sudah dipakai.',
+    'distinct' => ':Attribute tidak boleh dipilih dua kali.',
+    'regex' => 'Format :attribute tidak sesuai.',
+    'confirmed' => 'Ulangi :attribute tidak sama.',
+    'string' => ':Attribute harus berupa teks.',
+    'array' => ':Attribute tidak sesuai.',
+    'alpha_dash' => ':Attribute hanya boleh huruf, angka, garis bawah, dan tanda hubung.',
+    'attributes' => [
+        'id_bahan' => 'bahan', 'id_supplier' => 'supplier', 'jumlah' => 'jumlah', 'jumlah.*' => 'jumlah', 'tanggal' => 'tanggal',
+        'nama' => 'nama', 'nama_menu' => 'nama menu', 'satuan' => 'satuan', 'stok_awal' => 'stok awal', 'stok_minimum' => 'stok minimum',
+        'no_whatsapp' => 'nomor WhatsApp', 'username' => 'nama pengguna', 'password' => 'kata sandi', 'alasan' => 'alasan', 'arah' => 'arah penyesuaian',
+        'porsi' => 'menu', 'porsi.*' => 'porsi', 'resep' => 'resep', 'resep.*.id_bahan' => 'bahan', 'resep.*.jumlah' => 'jumlah per porsi',
+        'tanggal_dibutuhkan' => 'tanggal dibutuhkan', 'teks' => 'isi pesan', 'pilih' => 'bahan', 'diterima.*' => 'jumlah diterima', 'diterima' => 'jumlah diterima',
+        'keterangan' => 'keterangan',
+    ],
+];
