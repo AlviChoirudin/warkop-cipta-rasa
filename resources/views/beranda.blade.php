@@ -20,16 +20,6 @@
                 @endforeach
             </section>
             <section>
-                <h2 class="judul-bagian">Catat cepat</h2>
-                <div class="grid grid-cols-3 gap-3">
-                    @foreach ([['menu', 'menu', 'Menu terjual'], ['masuk', 'masuk', 'Bahan masuk'], $pemilik ? ['penyesuaian', 'sesuai', 'Penyesuaian'] : ['pakai', 'naik', 'Pakai langsung']] as [$tab, $ikon, $label])
-                        <a href="{{ route('catat', $tab) }}" class="kartu flex flex-col items-center gap-2 p-4 text-center text-sm font-semibold hover:bg-susu"><x-ikon :n="$ikon" class="size-6 text-kopi"/>{{ $label }}</a>
-                    @endforeach
-                </div>
-            </section>
-        </div>
-        <div class="space-y-5">
-            <section>
                 <h2 class="judul-bagian">Pesanan belum diterima ({{ $pesanan->count() }})</h2>
                 @forelse ($pesanan as $p)
                     <a href="{{ $pemilik ? route('pesanan') : route('terima') }}" class="kartu mb-3 flex items-center gap-3 p-4 hover:bg-susu">
@@ -41,6 +31,8 @@
                     <p class="kartu p-4 text-sm text-redup">Tidak ada pesanan yang berjalan.</p>
                 @endforelse
             </section>
+        </div>
+        <div class="space-y-5">
             <section>
                 <h2 class="judul-bagian">Transaksi terakhir</h2>
                 @if ($transaksi->isEmpty())<p class="kartu p-4 text-sm text-redup">Belum ada transaksi.</p>
