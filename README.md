@@ -1,35 +1,140 @@
 # Inventaris Warkop Cipta Rasa
 
-Website inventaris bahan untuk Warkop Cipta Rasa: mencatat menu terjual, memantau stok, menyusun daftar belanja, dan menyiapkan pesan WhatsApp ke supplier. Tampilan menyesuaikan HP, tablet, dan laptop.
+Aplikasi web untuk mencatat pemakaian bahan, memantau stok, dan mengelola pembelian dari supplier. Pemilik dan pegawai bisa mencatat menu terjual dari HP, tablet, atau laptop. Stok bahan otomatis berkurang sesuai resep dan jumlah porsi yang dicatat.
 
-Laravel 12, PHP 8.2+, MySQL, Blade, Tailwind CSS 4.
+## Fitur dan hak akses
 
-## Menjalankan
+| Fitur | Pemilik | Pegawai |
+| --- | --- | --- |
+| Melihat ringkasan di Beranda serta stok dan rincian bahan | ✓ | ✓ |
+| Mencatat menu terjual, bahan masuk, dan pemakaian langsung | ✓ | ✓ |
+| Mencatat jumlah barang yang diterima dari pesanan | ✓ | ✓ |
+| Mengelola bahan, satuan, stok minimum, menu, resep per porsi, dan supplier | ✓ | |
+| Menyesuaikan stok dengan alasan, misalnya karena selisih hitung fisik | ✓ | |
+| Membuka daftar belanja, menyiapkan pesan WhatsApp, menandai pesanan, dan membatalkannya | ✓ | |
+| Menyaring riwayat transaksi berdasarkan jenis dan tanggal | ✓ | |
+| Mengunduh CSV stok, daftar belanja, pesanan, menu terjual, dan transaksi stok | ✓ | |
+| Membuat akun pegawai, mengganti kata sandi, dan mengubah status aktifnya | ✓ | |
 
-1. Nyalakan MySQL dan buat basis data `warkop_cipta_rasa`.
-2. `composer install` dan `npm install`
-3. Salin `.env.example` menjadi `.env`, lalu `php artisan key:generate`
-4. `php artisan migrate --seed`
-5. `npm run build`
-6. `php artisan serve`, buka http://localhost:8000
+## Cara kerja stok dan pembelian
 
-Agar bisa dibuka dari HP di Wi-Fi yang sama: `php artisan serve --host=0.0.0.0`, lalu buka `http://<IP laptop>:8000`.
+Stok terkini dihitung dari stok awal ditambah bahan masuk, dikurangi bahan yang terpakai, lalu ditambah atau dikurangi sesuai penyesuaian. Jika stok salah satu bahan kurang saat mencatat menu terjual, seluruh pencatatan menu tersebut ditolak.
 
-Akun contoh (ganti sandinya sebelum dipakai sungguhan): `pemilik` / `warkop123` dan `pegawai` / `pegawai123`.
+| Status | Kondisi |
+| --- | --- |
+| **Habis** | Stok nol atau kurang |
+| **Menipis** | Stok di atas nol dan paling banyak sebesar stok minimum |
+| **Cukup** | Stok di atas stok minimum |
+
+1. Buka **Daftar belanja**. Bahan berstatus **Habis** atau **Menipis** dikelompokkan menurut supplier.
+2. Pilih bahan dan isi jumlahnya. Periksa tanggal dibutuhkan dan isi pesan, lalu pilih **Buka WhatsApp**. Aplikasi menyimpan pesanan dengan status **Disiapkan**. Tekan **Kirim** di WhatsApp untuk mengirim pesan.
+3. Setelah pesan dikirim, buka **Pesanan** dan pilih **Tandai sudah dipesan**.
+4. Saat barang datang, buka **Terima barang** dan masukkan jumlah yang benar-benar diterima. Aplikasi menandai pesanan sebagai **Diterima** dan menambahkan jumlah tersebut ke stok.
+
+Pemilik dapat membatalkan pesanan berstatus **Disiapkan** atau **Sudah dipesan**. Jika supplier dihapus, aplikasi menghapus nama, nomor WhatsApp, dan teks pesannya sambil menyimpan riwayat pesanan.
+
+## Menjalankan secara lokal
+
+Proyek menggunakan Laravel 12, MySQL, Blade, Tailwind CSS 4, JavaScript, dan Vite 7. Contoh perintah di bawah menggunakan PowerShell.
+
+### Prasyarat
+
+- Git dan Composer 2.
+- PHP 8.3 atau lebih baru untuk instalasi lengkap sesuai [composer.lock](composer.lock). Jika memakai PHP 8.2 untuk mencoba aplikasi saja, gunakan `composer install --no-dev` pada langkah instalasi.
+- Ekstensi PHP `pdo_mysql` untuk MySQL dan `pdo_sqlite` untuk pengujian.
+- MySQL yang sedang berjalan dan akun yang bisa mengakses basis data proyek serta membuat tabel.
+- Node.js 20.19+ pada seri 20, atau 22.12+ dan npm.
+
+### Instalasi
+
+1. Clone repo dan masuk ke folder proyek. Kalau folder proyek sudah ada, buka PowerShell langsung di folder tersebut.
+
+   ```powershell
+   git clone https://github.com/AlviChoirudin/warkop-cipta-rasa.git
+   cd warkop-cipta-rasa
+   ```
+
+2. Pasang dependensi dan buat konfigurasi lokal dari templat.
+
+   ```powershell
+   composer install
+   npm ci
+   if (-not (Test-Path .env)) {
+       Copy-Item .env.example .env
+       php artisan key:generate
+   }
+   ```
+
+   Jika `.env` sudah ada dan `APP_KEY` masih kosong, jalankan `php artisan key:generate`. Simpan konfigurasi lokal dan kredensial di `.env`, yang diabaikan Git.
+
+3. Buat basis data kosong di MySQL melalui klien MySQL atau phpMyAdmin.
+
+   ```sql
+   CREATE DATABASE warkop_cipta_rasa CHARACTER SET utf8mb4;
+   ```
+
+   Sesuaikan pengaturan di `.env` dengan MySQL di komputer kamu. Contoh ini memakai akun lokal `root` dengan kata sandi kosong.
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=warkop_cipta_rasa
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+4. Buat tabel dan isi data demo pada basis data kosong, lalu build aset dan jalankan aplikasi.
+
+   ```powershell
+   php artisan migrate --seed
+   npm run build
+   php artisan serve
+   ```
+
+   Buka [http://localhost:8000](http://localhost:8000).
+
+### Akun demo
+
+Seeder mengisi akun, bahan, menu, resep, supplier, transaksi stok, dan pesanan contoh.
+
+| Peran | Username | Kata sandi |
+| --- | --- | --- |
+| Pemilik | `pemilik` | `warkop123` |
+| Pegawai | `pegawai` | `pegawai123` |
+
+Gunakan akun dan nomor WhatsApp contoh untuk demo lokal. Ganti kata sandi melalui **Lainnya → Akun pegawai** dan perbarui nomor supplier sebelum aplikasi dipakai untuk operasional.
+
+### Pengembangan
+
+- Untuk melihat perubahan CSS dan JavaScript selama mengedit, biarkan `php artisan serve` berjalan dan buka terminal lain untuk menjalankan `npm run dev`.
+- Untuk demo dari HP di Wi-Fi yang sama, jalankan server dengan `php artisan serve --host=0.0.0.0` dan buka `http://<IP-komputer>:8000` di HP. Di Windows, gunakan `ipconfig` untuk melihat alamat IPv4 adaptor Wi-Fi.
+- Jika PowerShell memblokir `npm.ps1`, gunakan `npm.cmd`, misalnya `npm.cmd ci` dan `npm.cmd run build`.
+- Jika muncul pesan `Vite manifest not found`, jalankan `npm run build` dari folder proyek.
+- Jika Vite gagal memuat `vite.config.js` karena izin akses folder, coba `npm run build -- --configLoader runner`.
 
 ## Pengujian
 
-`php artisan test` memakai SQLite di memori. `tests/Feature/KasusUjiTest.php` berisi TC-01 sampai TC-17.
+Setelah instalasi lengkap dan build aset, jalankan pengujian fitur berikut. Konfigurasi di [phpunit.xml](phpunit.xml) memakai SQLite di memori.
 
-## Struktur
+```powershell
+php artisan test
+```
+
+- [`KasusUjiTest.php`](tests/Feature/KasusUjiTest.php) menjalankan TC-01 sampai TC-17, termasuk batas stok minimum, pengurangan bahan sesuai resep, alur pesanan, hak akses, dan ekspor CSV.
+- [`HalamanTest.php`](tests/Feature/HalamanTest.php) menguji halaman penuh dan panel, pengelolaan data, serta akun pegawai yang dinonaktifkan.
+
+Untuk menjalankan kedua kelas pengujian proyek secara khusus, gunakan `php artisan test --filter 'HalamanTest|KasusUjiTest'`.
+
+## Struktur proyek
 
 | Lokasi | Isi |
-|---|---|
-| `app/Services/StokService.php` | Satu-satunya pintu perubahan stok |
-| `app/Services/PesananService.php` | Pesan WhatsApp dan alur status pesanan |
-| `app/Enums/StatusStok.php` | Aturan Habis, Menipis, Cukup |
-| `app/Http/Middleware` | Hak akses pemilik, akun aktif, balasan untuk panel |
-| `resources/views` | Halaman; `x-panel` tampil sebagai pop-up atau halaman penuh |
-| `resources/js` | Panel, pratinjau stok, pesan WhatsApp |
-
-Stok = stok awal + masuk − keluar ± penyesuaian. Menyiapkan pesan tidak mengubah stok; stok bertambah saat barang diterima. Menghapus supplier menghapus nama, nomor, dan isi pesannya, sedangkan riwayat pesanan tetap tersimpan.
+| --- | --- |
+| [`routes/web.php`](routes/web.php) | Rute halaman dan pembatasan akses menurut peran |
+| [`app/Http/`](app/Http) | Controller, pemeriksaan akun aktif, hak akses pemilik, dan respons panel |
+| [`app/Services/StokService.php`](app/Services/StokService.php) | Validasi dan pencatatan perubahan stok |
+| [`app/Services/PesananService.php`](app/Services/PesananService.php) | Teks WhatsApp, perubahan status pesanan, dan penerimaan barang |
+| [`app/Models/`](app/Models) dan [`app/Enums/`](app/Enums) | Model data, perhitungan stok, serta status dan jenis transaksi |
+| [`resources/`](resources) | Tampilan Blade, komponen panel, CSS, dan JavaScript |
+| [`database/`](database) | Migrasi tabel dan seeder data demo |
+| [`tests/Feature/`](tests/Feature) | Pengujian fitur aplikasi |
