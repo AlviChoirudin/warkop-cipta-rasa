@@ -53,7 +53,6 @@ $lain = $u->pemilik() ? [
     </aside>
 
     <div class="md:pl-24 lg:pl-64">
-        <p class="bg-kopi px-4 py-1.5 text-center text-xs font-semibold text-krem md:text-right lg:px-8">Masuk sebagai {{ $u->peran }} · {{ $u->nama }}</p>
         <main class="mx-auto max-w-6xl px-4 pb-32 pt-5 md:px-6 md:pb-12 lg:px-8 lg:pt-8">
             <header class="mb-5 flex flex-wrap items-center gap-3">
                 @if ($kembali)<a href="{{ $kembali }}" class="-ml-2 grid size-11 place-items-center rounded-xl hover:bg-susu md:hidden" aria-label="Kembali"><x-ikon n="kembali"/></a>@endif

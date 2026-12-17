@@ -113,6 +113,32 @@ Gunakan akun dan nomor WhatsApp contoh untuk demo lokal. Ganti kata sandi melalu
 - Jika muncul pesan `Vite manifest not found`, jalankan `npm run build` dari folder proyek.
 - Jika Vite gagal memuat `vite.config.js` karena izin akses folder, coba `npm run build -- --configLoader runner`.
 
+## Deploy ke Vercel lewat GitHub
+
+Vercel membangun aplikasi dari `Dockerfile.vercel`. Stok, akun, dan sesi login memakai MySQL online. Mulai dengan basis data kosong jika aplikasi dipakai untuk demo.
+
+1. Buat layanan MySQL online, misalnya [Aiven for MySQL](https://aiven.io/docs/products/mysql/get-started). Siapkan host, port, nama basis data, pengguna, dan kata sandinya.
+2. Salin `.env.example` menjadi `.env.production`. Isi `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` dengan kredensial MySQL online. Gunakan `APP_ENV=production` dan `APP_DEBUG=false`. Jika penyedia memberi sertifikat CA publik, simpan sebagai `certs/mysql-ca.pem` dan isi `MYSQL_ATTR_SSL_CA` dengan path absolut file tersebut di komputer kamu.
+3. Buat kunci aplikasi untuk Vercel dengan `php artisan key:generate --show`. Simpan hasilnya sebagai `APP_KEY` di `.env.production`. Setelah memastikan file tersebut menunjuk ke basis data online yang benar, buat tabel dan buka Tinker.
+
+   ```powershell
+   php artisan migrate --env=production --force
+   php artisan tinker --env=production
+   ```
+
+   Untuk basis data kosong, jalankan perintah berikut di Tinker untuk membuat akun pemilik. Simpan kata sandi yang tampil di terminal.
+
+   ```php
+   $sandi = \Illuminate\Support\Str::random(24);
+   \App\Models\Pengguna::create(['username' => 'pemilik', 'nama' => 'Pemilik', 'peran' => 'pemilik', 'password_hash' => $sandi]);
+   $sandi
+   exit
+   ```
+
+4. Commit dan push konfigurasi deploy ke GitHub. Sertakan hanya sertifikat CA publik jika dipakai. File `.env.production` berisi rahasia dan sudah diabaikan Git.
+5. Di [Vercel New Project](https://vercel.com/new), masuk lewat GitHub dan import repo ini. Gunakan preset **Container** dan direktori root repo. Tambahkan `APP_KEY` dan variabel `DB_*` dari langkah sebelumnya ke **Production**. Jika memakai CA, tambahkan `MYSQL_ATTR_SSL_CA=/app/certs/mysql-ca.pem`. Isi `APP_URL` dengan alamat HTTPS proyek.
+6. Klik **Deploy**, lalu buka `/masuk` dan login sebagai pemilik. Kalau `APP_URL` baru diketahui setelah deploy pertama, isi nilai yang benar lalu pilih **Redeploy**. Push berikutnya ke branch produksi akan memicu deploy otomatis.
+
 ## Pengujian
 
 Setelah instalasi lengkap dan build aset, jalankan pengujian fitur berikut. Konfigurasi di [phpunit.xml](phpunit.xml) memakai SQLite di memori.

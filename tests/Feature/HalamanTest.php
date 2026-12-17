@@ -20,7 +20,7 @@ class HalamanTest extends TestCase
     {
         $this->actingAs($this->pemilik());
         foreach (['/', '/lainnya', '/stok', '/stok?status=habis', '/catat', '/catat/masuk', '/catat/pakai', '/catat/penyesuaian', '/terima', '/belanja', '/pesanan', '/menu', '/supplier', '/riwayat', '/riwayat?jenis=masuk', '/ekspor', '/ekspor?data=transaksi', '/akun'] as $url) {
-            $this->get($url)->assertOk();
+            $this->get($url)->assertOk()->assertDontSeeText('Masuk sebagai');
         }
         $b = Bahan::first()->id_bahan;
         foreach (['/stok/create', "/stok/$b", "/stok/$b/edit", '/menu/create', '/menu/'.Menu::first()->id_menu.'/edit', '/supplier/create', '/supplier/'.Supplier::first()->id_supplier.'/edit', '/akun/baru', '/akun/'.$this->pegawai()->id_pengguna.'/sandi', '/terima/'.$this->pesananGalon()->id_pesanan] as $url) {
@@ -33,7 +33,7 @@ class HalamanTest extends TestCase
     {
         $this->actingAs($this->pegawai());
         foreach (['/', '/lainnya', '/stok', '/stok/'.Bahan::first()->id_bahan, '/catat', '/catat/masuk', '/catat/pakai', '/terima', '/terima/'.$this->pesananGalon()->id_pesanan] as $url) {
-            $this->get($url)->assertOk()->assertSee('Masuk sebagai pegawai');
+            $this->get($url)->assertOk()->assertDontSeeText('Masuk sebagai');
         }
         $this->get('/')->assertDontSee(route('belanja'))->assertDontSee(route('riwayat'));
     }

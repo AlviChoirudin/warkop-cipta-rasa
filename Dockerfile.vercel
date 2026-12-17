@@ -1,0 +1,38 @@
+FROM node:22-bookworm-slim AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM dunglas/frankenphp:1-php8.4-bookworm
+WORKDIR /app
+RUN install-php-extensions pdo_mysql mbstring zip opcache
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY . .
+COPY --from=assets /app/public/build /app/public/build
+COPY Caddyfile /etc/frankenphp/Caddyfile
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader \
+    && chown -R www-data:www-data storage bootstrap/cache /config/caddy /data/caddy \
+    && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp
+
+ENV APP_NAME="Warkop Cipta Rasa" \
+    APP_ENV=production \
+    APP_DEBUG=false \
+    APP_LOCALE=id \
+    APP_FALLBACK_LOCALE=id \
+    DB_CONNECTION=mysql \
+    SESSION_DRIVER=database \
+    SESSION_TABLE=warkop_sessions \
+    SESSION_SECURE_COOKIE=true \
+    CACHE_STORE=database \
+    DB_CACHE_TABLE=warkop_cache \
+    DB_CACHE_LOCK_TABLE=warkop_cache_locks \
+    QUEUE_CONNECTION=sync \
+    LOG_CHANNEL=stderr \
+    TRUST_VERCEL_PROXY=true
+
+USER www-data
+EXPOSE 80
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
